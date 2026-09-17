@@ -171,3 +171,12 @@ This file records approved product and architecture decisions. Update it when a 
 - In `InboxView`, we added filters (All, Notes, Reminders) to seamlessly mix and toggle both types of capture items.
 - We added an integrated `TaskDeadlineSection` in `TaskDetailsDialog`, placing optional datetime-local and a "notify at due" checkbox right above the checklist list. This preserves the modal interaction for setting deadlines while reducing clicks.
 **Consequences**: The "capture-bar" does double duty effectively without being overloaded, keeping it keyboard-friendly. `TaskDetailsDialog` continues to act as the primary detailed configuration surface for tasks. Fired reminders are visually distinct but reside natively in the Inbox feed.
+
+## D-017 — chrome.notifications requires a real extension-resource icon URL
+
+- Date: 2026-09-07
+- Status: accepted
+- Decision: `chrome.notifications.create()` in Manifest V3 does not accept `data:` URI strings as `iconUrl`. The icon must be a real extension asset served via `chrome.runtime.getURL()`. The extension must declare icon files (16 px, 48 px, 128 px) in `public/` so WXT copies them to the build output.
+- Rationale: Chrome removed support for `data:` URL notification icons around Chrome 74. Using one causes the `notifications.create` call to fail silently — no notification appears, no JS exception is thrown.
+- Consequence: `src/infrastructure/browser/notifications.ts` uses `globalThis.chrome.runtime.getURL("icon-128.png")` accessed via a cast because WXT's browser wrapper omits `runtime.getURL` from its type shim. The three icon PNG files in `public/` are mandatory build inputs. If they are removed, notifications will break.
+- Known limitation: `chrome.alarms` enforces a minimum delay of approximately 1 minute. A reminder set for less than 60 seconds in the future will fire up to ~60 seconds late. UX copy should say "remind around this time" rather than promise real-time delivery (see ARCHITECTURE.md §Delivery limitation).

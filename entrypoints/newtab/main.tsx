@@ -27,7 +27,6 @@ const root = document.querySelector<HTMLDivElement>("#root");
 if (root === null) {
   throw new Error("My Tracker root element is missing.");
 }
-
 ReactDOM.createRoot(root).render(
   <React.StrictMode>
     <TrackerApp service={service} />

@@ -1261,7 +1261,7 @@ export function TrackerApp({ service }: TrackerAppProps) {
       setInbox(nextInbox);
       setInboxLoadError(undefined);
     } catch (error) {
-      setInboxLoadError("Notes could not be loaded. Retry this section.");
+      setInboxLoadError("Inbox could not be loaded. Retry this section.");
       throw error;
     }
   }, [service]);
@@ -1292,7 +1292,7 @@ export function TrackerApp({ service }: TrackerAppProps) {
     try {
       await refreshInbox();
     } catch {
-      setAnnouncement("Notes could not be loaded. Retry the Inbox section.");
+      setAnnouncement("Inbox could not be loaded. Retry the Inbox section.");
     }
   }, [refreshInbox]);
 
@@ -2033,10 +2033,10 @@ function InboxView({
   workspaceFailed,
 }: InboxViewProps) {
   const [filter, setFilter] = useState<"all" | "notes" | "reminders">("all");
-  const allItems = inbox?.items || [];
+  const allItems = inbox?.items ?? [];
   const notes = allItems.filter(item => item.kind === "note").map((item: any) => item.note);
   const filteredItems = filter === "all" ? allItems : allItems.filter(item => item.kind === (filter === "notes" ? "note" : "reminder"));
-  
+
   return (
     <section aria-labelledby="inbox-title" className="inbox-column">
       <h2 id="inbox-title" className="sr-only">Inbox</h2>
@@ -2048,18 +2048,20 @@ function InboxView({
           <button className={filter === "reminders" ? "button-primary" : "button-secondary"} onClick={() => setFilter("reminders")} type="button">Reminders</button>
         </div>
       </div>
-      
+
       {loadError !== undefined ? (
         <div className="error-banner section-error">
           <p>{loadError}</p>
           <button onClick={() => void onRetry()} type="button">Retry inbox</button>
         </div>
-      ) : notes === undefined ? (
-        <div aria-label="Loading local notes" className="inbox-skeleton">
+      ) : inbox === undefined ? (
+        <div aria-label="Loading inbox" className="inbox-skeleton">
           <div /><div />
         </div>
-      ) : notes.length === 0 ? (
-        <p className="inbox-empty">No notes yet. Add one above.</p>
+      ) : allItems.length === 0 ? (
+        <p className="inbox-empty">No items yet. Add a note or reminder above.</p>
+      ) : filteredItems.length === 0 ? (
+        <p className="inbox-empty">No {filter} in your inbox.</p>
       ) : (
         <div className="inbox-list-compact">
           {filteredItems.map((item, index) => {
